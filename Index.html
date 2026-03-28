@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maryam Taanon Ki Machine</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+/* DESIGN: Palette 8 · Bold Agency · Asymmetric Hero · Kinetic · Counter · Sharp · Diagonal · Dot+Ring */
+:root {
+  --bg: #FAFAFE;
+  --primary: #6C2BD9;
+  --accent: #FF6B6B;
+  --ink: #0F0F1A;
+  --soft-bg: #F3F2FA;
+  --blue-light: rgba(108,43,217,0.10);
+  --red-light: rgba(255,107,107,0.10);
+  --border: rgba(15,15,26,0.10);
+  --mid-text: rgba(15,15,26,0.50);
+  --white: #FFFFFF;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);cursor:none;overflow-x:hidden;}
+/* CURSOR */
+#cursor-dot{position:fixed;width:8px;height:8px;background:var(--primary);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:background .2s;}
+#cursor-ring{position:fixed;width:32px;height:32px;border:2px solid var(--primary);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.6;transition:opacity .2s;}
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9000;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+#loader-num{font-size:120px;font-weight:800;color:var(--primary);letter-spacing:-0.04em;line-height:1;}
+#loader-tag{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mid-text);color:rgba(255,255,255,.4);}
+#loader-bar-wrap{width:200px;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;}
+#loader-bar{height:100%;width:0;background:var(--primary);border-radius:2px;transition:width .05s;}
+#loader-panels{position:absolute;inset:0;display:flex;pointer-events:none;}
+#loader-panels div{flex:1;background:var(--primary);transform-origin:bottom;transform:scaleY(0);}
+#loader-panels div:nth-child(2){background:var(--accent);}
+#loader-panels div:nth-child(3){background:var(--ink);}
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:20px 48px;display:flex;align-items:center;justify-content:space-between;transition:all .3s;font-family:'Plus Jakarta Sans',sans-serif;}
+nav.scrolled{background:rgba(250,250,254,.92);backdrop-filter:blur(20px);padding:14px 48px;border-bottom:1px solid var(--border);box-shadow:0 2px 20px rgba(108,43,217,.06);}
+.nav-logo{display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .3s;}
+.nav-logo:hover{transform:rotate(-5deg) scale(1.05);}
+.logo-sq{width:40px;height:40px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;}
+.logo-sq:hover{background:var(--accent);}
+.logo-text{line-height:1.2;}
+.logo-name{font-size:15px;font-weight:700;color:var(--ink);}
+.logo-sub{font-size:11px;color:var(--mid-text);font-weight:500;}
+.nav-links{display:flex;align-items:center;gap:32px;}
+.nav-links a{font-size:14px;font-weight:500;color:var(--mid-text);text-decoration:none;transition:color .2s;cursor:none;}
+.nav-links a:hover{color:var(--primary);}
+.nav-cta{background:var(--primary);color:#fff;padding:10px 22px;border-radius:0px;font-size:13px;font-weight:700;letter-spacing:.03em;border:none;cursor:none;transition:all .3s;}
+.nav-cta:hover{background:var(--accent);transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,107,107,.3);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:none;padding:4px;}
+.hamburger span{width:22px;height:2px;background:var(--ink);display:block;transition:.3s;}
+.mobile-menu{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:32px;}
+.mobile-menu a{font-size:24px;font-weight:700;color:var(--ink);text-decoration:none;cursor:none;}
+/* PAGES */
+.page{display:none;}
+.page.on{display:block;}
+/* PAGE TRANSITIONS */
+#wipe{position:fixed;inset:0;z-index:800;pointer-events:none;display:flex;flex-direction:column;}
+#wipe div{flex:1;background:var(--primary);transform:scaleY(0);transform-origin:bottom;}
+#wipe div:nth-child(2){background:var(--accent);}
+#wipe div:nth-child(3){background:var(--ink);}
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr 0.9fr;align-items:center;padding:120px 48px 80px;position:relative;overflow:hidden;}
+.hero-bg-shape{position:absolute;top:-80px;right:-80px;width:400px;height:400px;background:var(--primary);border-radius:0px;opacity:.08;pointer-events:none;}
+.hero-bg-dots{position:absolute;inset:0;background-image:radial-gradient(circle,var(--primary) 1px,transparent 1px);background-size:40px 40px;opacity:.07;pointer-events:none;}
+.hero-big-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:400px;font-weight:800;color:var(--primary);opacity:.03;pointer-events:none;white-space:nowrap;user-select:none;}
+.hero-left{position:relative;z-index:2;}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--blue-light);border:1px solid rgba(108,43,217,.2);padding:7px 16px;border-radius:0px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);margin-bottom:32px;}
+.eyebrow-dot{width:7px;height:7px;background:#22c55e;border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(1.3);}}
+.hero-headline{font-size:clamp(42px,5vw,72px);font-weight:800;line-height:1.05;letter-spacing:-0.04em;margin-bottom:24px;overflow:hidden;}
+.hero-headline span{display:block;}
+.hero-line{overflow:hidden;}
+.hero-sub{font-size:17px;color:var(--mid-text);line-height:1.8;margin-bottom:40px;max-width:480px;}
+.hero-btns{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.btn-primary{background:var(--primary);color:#fff;padding:14px 28px;border-radius:0px;font-size:15px;font-weight:700;border:none;cursor:none;transition:all .3s;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary:hover{background:var(--accent);transform:translateY(-3px);box-shadow:0 12px 30px rgba(255,107,107,.35);}
+.btn-ghost{border:2px solid var(--primary);color:var(--primary);padding:13px 28px;border-radius:0px;font-size:15px;font-weight:700;background:none;cursor:none;transition:all .3s;}
+.btn-ghost:hover{background:var(--primary);color:#fff;transform:translateY(-3px);}
+.hero-badges{position:absolute;right:0;display:flex;flex-direction:column;gap:16px;top:50%;transform:translateY(-50%);}
+.badge-pill{background:#fff;border:1px solid var(--border);padding:12px 20px;border-radius:0px;font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(108,43,217,.08);white-space:nowrap;}
+.badge-pill .icon{width:32px;height:32px;background:var(--blue-light);border-radius:0px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.scroll-hint{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mid-text);margin-top:48px;}
+.scroll-arrow{width:24px;height:24px;border:1.5px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;animation:bounce 2s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(4px);}}
+/* MARQUEE */
+.marquee-strip{background:var(--primary);padding:18px 0;overflow:hidden;}
+.marquee-inner{display:flex;gap:0;animation:scroll 20s linear infinite;white-space:nowrap;}
+@keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.marquee-item{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:0 40px;opacity:.9;}
+.marquee-item:after{content:"♦";margin-left:40px;opacity:.5;}
+/* SECTIONS */
+section{padding:100px 48px;}
+.section-label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--primary);margin-bottom:16px;}
+.section-label:before{content:'';width:24px;height:2px;background:var(--primary);}
+.section-title{font-size:clamp(36px,4vw,54px);font-weight:800;letter-spacing:-0.04em;line-height:1.1;margin-bottom:24px;}
+/* ABOUT STRIP */
+.about-strip{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px;}
+.stat-box{border:2px solid var(--border);padding:24px;position:relative;transition:all .3s;}
+.stat-box:hover{border-color:var(--primary);transform:translateY(-4px);box-shadow:0 0 0 4px var(--blue-light);}
+.stat-num{font-size:48px;font-weight:800;letter-spacing:-0.04em;color:var(--primary);}
+.stat-label{font-size:13px;font-weight:600;color:var(--mid-text);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;}
+.about-img{position:relative;}
+.about-img img{width:100%;height:420px;object-fit:cover;display:block;}
+.about-card{position:absolute;bottom:-24px;left:-24px;background:#fff;border:2px solid var(--primary);padding:20px 24px;box-shadow:8px 8px 0 var(--primary);}
+.about-card-title{font-size:18px;font-weight:800;color:var(--ink);margin-bottom:4px;}
+.about-card-sub{font-size:13px;color:var(--mid-text);}
+/* SERVICES */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:60px;}
+.service-card{background:var(--soft-bg);padding:40px 32px;border:2px solid transparent;transition:all .3s;position:relative;overflow:hidden;cursor:none;}
+.service-card:hover{border-color:var(--primary);background:#fff;transform:translateY(-6px);box-shadow:0 20px 40px rgba(108,43,217,.12);}
+.service-card:hover .service-arrow{opacity:1;transform:translateX(0);}
+.service-card:hover .service-icon{animation:bounce-icon .4s ease;}
+@keyframes bounce-icon{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}75%{transform:scale(.95);}}
+.service-icon{font-size:40px;margin-bottom:24px;}
+.service-title{font-size:22px;font-weight:800;letter-spacing:-0.02em;margin-bottom:12px;}
+.service-desc{font-size:15px;color:var(--mid-text);line-height:1.8;}
+.service-arrow{position:absolute;bottom:32px;right:32px;opacity:0;transform:translateX(-8px);transition:all .3s;font-size:20px;color:var(--primary);}
+/* NUMBERS */
+.numbers-section{background:var(--primary);padding:80px 48px;}
+.numbers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:60px;}
+.num-box{padding:40px;text-align:center;background:rgba(255,255,255,.08);transition:all .3s;border:2px solid transparent;}
+.num-box:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);box-shadow:0 0 0 4px rgba(255,255,255,.1);}
+.cnum{font-size:64px;font-weight:800;color:#fff;letter-spacing:-0.04em;line-height:1;}
+.num-label{font-size:13px;font-weight:600;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em;margin-top:8px;}
+/* WORK SECTION */
+.work-scroll-wrap{overflow:hidden;margin-top:60px;cursor:grab;}
+.work-scroll-wrap:active{cursor:grabbing;}
+.work-scroll{display:flex;gap:24px;width:max-content;}
+.work-card{width:320px;background:#fff;border:2px solid var(--border);overflow:hidden;transition:all .3s;flex-shrink:0;position:relative;}
+.work-card:hover{transform:translateY(-8px);border-color:var(--primary);}
+.work-card:hover .work-overlay{opacity:1;}
+.work-card:hover img{transform:scale(1.05);}
+.work-card img{width:100%;height:200px;object-fit:cover;display:block;transition:transform .4s;}
+.work-overlay{position:absolute;inset:0;background:rgba(108,43,217,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;color:#fff;}
+.work-overlay-bracket{font-size:48px;font-weight:300;letter-spacing:-0.1em;}
+.work-overlay-title{font-size:16px;font-weight:700;margin-top:8px;}
+.work-card-body{padding:20px;}
+.work-cat{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--primary);margin-bottom:6px;}
+.work-title{font-size:17px;font-weight:700;}
+/* REEL */
+.reel-section{min-height:70vh;background:var(--ink);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.reel-bg{position:absolute;inset:0;}
+.reel-bg img{width:100%;height:100%;object-fit:cover;opacity:.3;animation:kenburns 8s ease-in-out infinite alternate;}
+@keyframes kenburns{from{transform:scale(1);}to{transform:scale(1.08) translate(-2%,-1%);}}
+.reel-content{position:relative;z-index:2;text-align:center;padding:48px;}
+.reel-headline{font-size:clamp(40px,6vw,80px);font-weight:800;letter-spacing:-0.04em;color:#fff;font-style:italic;line-height:1.05;margin-bottom:32px;}
+.reel-headline em{color:var(--accent);}
+.play-btn{width:80px;height:80px;border:2px solid rgba(255,255,255,.4);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:28px;color:#fff;cursor:none;transition:all .3s;background:rgba(255,255,255,.1);}
+.play-btn:hover{background:var(--accent);border-color:var(--accent);transform:scale(1.1);}
+/* PROCESS */
+.process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:60px;}
+.process-step{padding:40px 32px;background:var(--soft-bg);border-left:4px solid var(--primary);position:relative;}
+.process-num{font-size:64px;font-weight:800;letter-spacing:-0.04em;color:var(--primary);opacity:.2;position:absolute;top:24px;right:24px;line-height:1;}
+.process-title{font-size:19px;font-weight:800;margin-bottom:12px;margin-top:8px;}
+.process-desc{font-size:14px;color:var(--mid-text);line-height:1.8;}
+/* TESTIMONIALS */
+.testimonials-wrap{position:relative;max-width:800px;margin:60px auto 0;}
+.testimonial{display:none;text-align:center;}
+.testimonial.active{display:block;}
+.test-quote{font-size:22px;font-style:italic;line-height:1.7;color:var(--ink);margin-bottom:24px;}
+.test-author{display:flex;align-items:center;justify-content:center;gap:12px;}
+.test-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;}
+.test-name{font-weight:700;}
+.test-role{font-size:13px;color:var(--mid-text);}
+.test-dots{display:flex;justify-content:center;gap:8px;margin-top:32px;}
+.test-dot{width:8px;height:8px;border-radius:50%;background:var(--border);cursor:none;transition:background .3s;}
+.test-dot.active{background:var(--primary);}
+/* CTA SPLIT */
+.cta-split{display:grid;grid-template-columns:1fr 1fr;}
+.cta-left{background:var(--primary);padding:80px 60px;}
+.cta-right{background:#fff;padding:80px 60px;border:2px solid var(--border);}
+.cta-left .section-title{color:#fff;}
+.cta-left .section-label{color:rgba(255,255,255,.6);}
+.cta-left .section-label:before{background:rgba(255,255,255,.6);}
+.contact-info{margin-top:40px;display:flex;flex-direction:column;gap:20px;}
+.contact-row{display:flex;align-items:center;gap:16px;color:#fff;}
+.contact-icon{width:40px;height:40px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.contact-text{font-size:15px;opacity:.85;}
+.form-group{margin-bottom:20px;}
+.form-group label{display:block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mid-text);margin-bottom:8px;}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:14px 16px;border:2px solid var(--border);background:var(--soft-bg);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;color:var(--ink);outline:none;transition:border-color .2s;border-radius:0;}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--primary);}
+.form-group textarea{height:100px;resize:vertical;}
+/* FOOTER */
+footer{background:var(--ink);padding:80px 48px 40px;color:#fff;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:60px;}
+.footer-brand .logo-name{color:#fff;font-size:18px;}
+.footer-brand .logo-sub{color:rgba(255,255,255,.4);}
+.footer-desc{font-size:14px;color:rgba(255,255,255,.5);margin-top:16px;line-height:1.8;}
+.footer-col h4{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:20px;}
+.footer-col a{display:block;font-size:14px;color:rgba(255,255,255,.6);text-decoration:none;margin-bottom:10px;transition:color .2s;cursor:none;}
+.footer-col a:hover{color:var(--accent);}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:32px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:rgba(255,255,255,.35);}
+/* SERVICES PAGE */
+.services-page-hero{background:linear-gradient(135deg,var(--ink) 0%,#1a0c3d 100%);padding:160px 48px 100px;display:flex;align-items:center;gap:80px;position:relative;overflow:hidden;}
+.services-page-hero img{width:400px;height:320px;object-fit:cover;opacity:.4;flex-shrink:0;}
+.services-hero-overlay{position:absolute;inset:0;background:linear-gradient(to right,var(--ink) 40%,transparent);}
+.services-hero-content{position:relative;z-index:2;}
+.services-hero-content .section-title{color:#fff;}
+.services-hero-content .section-label{color:rgba(255,255,255,.5);}
+.services-hero-content .section-label:before{background:rgba(255,255,255,.5);}
+.services-hero-content p{color:rgba(255,255,255,.65);font-size:17px;line-height:1.8;max-width:500px;margin-top:16px;}
+.service-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:2px solid var(--border);}
+.service-row.reverse{direction:rtl;}
+.service-row.reverse > *{direction:ltr;}
+.service-row-img{overflow:hidden;}
+.service-row-img img{width:100%;height:400px;object-fit:cover;transition:transform .6s;}
+.service-row:hover .service-row-img img{transform:scale(1.05);}
+.service-row-content{padding:80px 60px;display:flex;flex-direction:column;justify-content:center;background:#fff;}
+.service-row.reverse .service-row-content{background:var(--soft-bg);}
+.service-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;}
+.tag{padding:7px 16px;background:var(--blue-light);color:var(--primary);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:default;transition:all .2s;}
+.tag:hover{background:var(--primary);color:#fff;}
+/* PORTFOLIO PAGE */
+.portfolio-hero{background:var(--primary);padding:160px 48px 100px;text-align:center;}
+.portfolio-hero .section-title{color:#fff;font-size:clamp(48px,6vw,80px);}
+.portfolio-hero p{color:rgba(255,255,255,.7);font-size:18px;max-width:600px;margin:16px auto 0;}
+.filter-bar{position:sticky;top:70px;z-index:100;background:var(--bg);border-bottom:2px solid var(--border);padding:16px 48px;display:flex;gap:8px;}
+.filter-btn{padding:9px 20px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:2px solid var(--border);background:none;cursor:none;transition:all .2s;color:var(--mid-text);}
+.filter-btn.active,.filter-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+.masonry{column-count:3;column-gap:24px;padding:60px 48px;}
+.masonry-item{break-inside:avoid;margin-bottom:24px;position:relative;overflow:hidden;border:2px solid transparent;transition:all .3s;cursor:none;}
+.masonry-item:hover{border-color:var(--primary);transform:translateY(-4px);}
+.masonry-item:hover .work-overlay{opacity:1;}
+.masonry-item img{width:100%;display:block;transition:transform .4s;}
+.masonry-item:hover img{transform:scale(1.04);}
+.masonry-item.large{grid-column:span 2;}
+.masonry-label{padding:16px 20px;background:#fff;border-top:2px solid var(--border);}
+.portfolio-cta{background:var(--soft-bg);padding:80px 48px;text-align:center;border-top:2px solid var(--border);}
+/* ABOUT PAGE */
+.about-hero{padding:160px 48px 100px;display:flex;align-items:center;gap:80px;position:relative;}
+.about-hero-accent{position:absolute;right:80px;top:80px;width:200px;height:200px;background:var(--primary);opacity:.08;border-radius:50%;}
+.about-hero-content .section-title{font-size:clamp(48px,6vw,80px);}
+.founder-section{background:#fff;padding:100px 48px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.founder-img{position:relative;}
+.founder-img img{width:100%;height:500px;object-fit:cover;border:4px solid var(--primary);}
+.founder-name{font-size:36px;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px;}
+.founder-role{font-size:15px;color:var(--primary);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:32px;}
+.founder-bio{font-size:16px;color:var(--mid-text);line-height:1.9;margin-bottom:24px;}
+.skill-bars{margin-top:32px;display:flex;flex-direction:column;gap:16px;}
+.skill-item label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;}
+.skill-track{height:6px;background:var(--border);position:relative;}
+.skill-fill{height:100%;background:var(--primary);width:0%;transition:width 1.2s cubic-bezier(.16,1,.3,1);}
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:60px;}
+.tool-item{padding:32px;background:var(--soft-bg);display:flex;flex-direction:column;align-items:center;gap:12px;border:2px solid transparent;transition:all .3s;text-align:center;}
+.tool-item:hover{border-color:var(--accent);background:#fff;transform:translateY(-4px);box-shadow:4px 4px 0 var(--accent);}
+.tool-icon{font-size:36px;}
+.tool-name{font-size:14px;font-weight:700;}
+.values-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-top:60px;}
+.value-card{padding:48px 40px;background:var(--soft-bg);border:2px solid transparent;transition:all .3s;}
+.value-card:hover{border-color:var(--primary);background:#fff;transform:translateY(-4px);}
+.value-card:hover .value-title{color:var(--primary);}
+.value-icon{font-size:36px;margin-bottom:20px;}
+.value-title{font-size:22px;font-weight:800;margin-bottom:12px;transition:color .2s;}
+.value-desc{font-size:15px;color:var(--mid-text);line-height:1.8;}
+/* CONTACT PAGE */
+.contact-hero{min-height:50vh;background:var(--ink);display:flex;align-items:center;position:relative;overflow:hidden;padding:120px 48px;}
+.contact-hero-bg{position:absolute;inset:0;}
+.contact-hero-bg img{width:100%;height:100%;object-fit:cover;opacity:.25;}
+.contact-hero-gradient{position:absolute;inset:0;background:linear-gradient(135deg,var(--ink) 50%,rgba(108,43,217,.6));}
+.contact-hero-content{position:relative;z-index:2;}
+.contact-hero-content h1{font-size:clamp(40px,5vw,72px);font-weight:800;color:#fff;letter-spacing:-0.04em;margin-bottom:16px;}
+.contact-hero-content p{color:rgba(255,255,255,.65);font-size:18px;}
+.contact-body{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.contact-info-panel{background:var(--soft-bg);padding:80px 60px;border-right:2px solid var(--border);}
+.contact-form-panel{background:#fff;padding:80px 60px;}
+.hours-box{background:#fff;border:2px solid var(--border);padding:28px;margin-top:32px;}
+.hours-title{font-size:16px;font-weight:700;margin-bottom:16px;}
+.hours-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.hours-row:last-child{border:none;}
+.open-badge{background:var(--blue-light);color:var(--primary);padding:3px 10px;font-size:11px;font-weight:700;border-radius:20px;}
+/* RESPONSIVE */
+@media(max-width:1100px){
+  .hero{grid-template-columns:1fr;padding:120px 32px 80px;}
+  .hero-badges{position:relative;flex-direction:row;flex-wrap:wrap;top:auto;transform:none;margin-top:40px;}
+  .about-strip{grid-template-columns:1fr;gap:48px;}
+  .services-grid{grid-template-columns:repeat(2,1fr);}
+  .numbers-grid{grid-template-columns:repeat(2,1fr);}
+  .process-grid{grid-template-columns:repeat(2,1fr);}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:32px;}
+  .cta-split{grid-template-columns:1fr;}
+  .service-row{grid-template-columns:1fr;}
+  .masonry{column-count:2;}
+  nav{padding:16px 32px;}
+  section{padding:80px 32px;}
+}
+@media(max-width:700px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .hero{padding:100px 24px 60px;}
+  .services-grid{grid-template-columns:1fr;}
+  .numbers-grid{grid-template-columns:1fr 1fr;}
+  .process-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .masonry{column-count:1;}
+  .values-grid{grid-template-columns:1fr;}
+  .founder-section{grid-template-columns:1fr;}
+  .contact-body{grid-template-columns:1fr;}
+  .services-page-hero{flex-direction:column;padding:120px 24px 60px;}
+  .services-page-hero img{width:100%;height:200px;}
+  section{padding:60px 24px;}
+  nav{padding:16px 24px;}
+  .about-hero{flex-direction:column;padding:120px 24px 60px;}
+}
+button, a, .nav-cta, .btn-primary, .btn-ghost, .filter-btn {cursor: none;}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div id="loader-num">0</div>
+  <div id="loader-tag">Taanon Ka Safar Shuru Ho Raha Hai...</div>
+  <div id="loader-bar-wrap"><div id="loader-bar"></div></div>
+  <div id="loader-panels">
+    <div></div><div></div><div></div>
+  </div>
+</div>
+
+<!-- PAGE WIPE -->
+<div id="wipe"><div></div><div></div><div></div></div>
+
+<!-- NAVIGATION -->
+<nav id="nav">
+  <div class="nav-logo" onclick="go('home')">
+    <div class="logo-sq">M</div>
+    <div class="logo-text">
+      <div class="logo-name">Maryam Taanon Ki Machine</div>
+      <div class="logo-sub">Specialty Services · Lahore</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#" onclick="go('home');return false;">Home</a>
+    <a href="#" onclick="go('services');return false;">Services</a>
+    <a href="#" onclick="go('portfolio');return false;">Our Work</a>
+    <a href="#" onclick="go('about');return false;">About</a>
+    <a href="#" onclick="go('contact');return false;">Contact</a>
+    <button class="nav-cta" onclick="go('contact')">Shuru Karein →</button>
+  </div>
+  <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#" onclick="go('home');toggleMobile();return false;">Home</a>
+  <a href="#" onclick="go('services');toggleMobile();return false;">Services</a>
+  <a href="#" onclick="go('portfolio');toggleMobile();return false;">Our Work</a>
+  <a href="#" onclick="go('about');toggleMobile();return false;">About</a>
+  <a href="#" onclick="go('contact');toggleMobile();return false;">Contact</a>
+</div>
+
+<!-- ===== PAGE: HOME ===== -->
+<div class="page on" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero" style="padding-top:120px;">
+    <div class="hero-bg-dots"></div>
+    <div class="hero-bg-shape"></div>
+    <div class="hero-big-num">3</div>
+    <div class="hero-left">
+      <div class="eyebrow" id="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        Lahore, Punjab · Husband Specialist
+      </div>
+      <h1 class="hero-headline">
+        <div class="hero-line"><span id="hl1">Jo Mera Taana</span></div>
+        <div class="hero-line"><span id="hl2" style="color:var(--primary)">Khaye Wo</span></div>
+        <div class="hero-line"><span id="hl3">Pani Bhi Na</span></div>
+        <div class="hero-line"><span id="hl4" style="color:var(--accent)">Maangey! 🔥</span></div>
+      </h1>
+      <p class="hero-sub">Lahore ki sabse mashoor emotional atyachaar provider. Teen saal ki mehnat, hazaron successful taaney, aur ek bhi husband abhi tak bach nahi paya.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="go('services')">Hamare Services Dekhein →</button>
+        <button class="btn-ghost" onclick="go('contact')">Aaj Hi Rabta Karein</button>
+      </div>
+      <div class="scroll-hint">
+        <div class="scroll-arrow">↓</div>
+        <span>Neeche Dekhein</span>
+      </div>
+    </div>
+    <div class="hero-badges">
+      <div class="badge-pill">
+        <div class="icon">🏆</div>
+        <div><div style="font-size:11px;color:var(--mid-text);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Experience</div><div style="font-weight:700">3 Saal</div></div>
+      </div>
+      <div class="badge-pill">
+        <div class="icon">💔</div>
+        <div><div style="font-size:11px;color:var(--mid-text);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Taaney Diye</div><div style="font-weight:700">10,000+</div></div>
+      </div>
+      <div class="badge-pill">
+        <div class="icon">😤</div>
+        <div><div style="font-size:11px;color:var(--mid-text);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Success Rate</div><div style="font-weight:700">100%</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip">
+    <div class="marquee-inner">
+      <span class="marquee-item">Taaney</span>
+      <span class="marquee-item">Narazgiyan</span>
+      <span class="marquee-item">Emotional Atyachaar</span>
+      <span class="marquee-item">Chapairein</span>
+      <span class="marquee-item">Lahore Punjab</span>
+      <span class="marquee-item">Maryam Arslan</span>
+      <span class="marquee-item">Husband Specialist</span>
+      <span class="marquee-item">Taaney</span>
+      <span class="marquee-item">Narazgiyan</span>
+      <span class="marquee-item">Emotional Atyachaar</span>
+      <span class="marquee-item">Chapairein</span>
+      <span class="marquee-item">Lahore Punjab</span>
+      <span class="marquee-item">Maryam Arslan</span>
+      <span class="marquee-item">Husband Specialist</span>
+    </div>
+  </div>
+
+  <!-- ABOUT STRIP -->
+  <section>
+    <div class="about-strip">
+      <div>
+        <div class="section-label">Hamare Baare Mein</div>
+        <h2 class="section-title">Lahore Ki Sab Se Reliable Taana Dene Wali</h2>
+        <p style="color:var(--mid-text);line-height:1.9;font-size:16px;">Teen saal se Maryam Arslan apni ek khas skill — taaney dene — ko ek professional service mein tabdeel kar chuki hain. Unka approach simple hai: har taana soch samajh kar diya jata hai taake maximum impact ho.</p>
+        <div class="about-stats">
+          <div class="stat-box">
+            <div class="cnum" data-target="3">0</div>
+            <div class="stat-label">Saal Ka Tajurba</div>
+          </div>
+          <div class="stat-box">
+            <div class="cnum" data-target="100">0</div>
+            <div class="stat-label">% Success Rate</div>
+          </div>
+          <div class="stat-box">
+            <div class="cnum" data-target="4">0</div>
+            <div class="stat-label">Core Services</div>
+          </div>
+          <div class="stat-box">
+            <div class="cnum" data-target="1">0</div>
+            <div class="stat-label">Ek Husband Ka Target</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-img">
+        <img src="https://images.unsplash.com/photo-1607746882042-944635dfe10e?w=600" alt="Maryam" onerror="this.style.background='#E5E7EB'">
+        <div class="about-card">
+          <div class="about-card-title">Maryam Arslan</div>
+          <div class="about-card-sub">Founder & Head Taana Officer · Lahore</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES GRID -->
+  <section style="background:var(--soft-bg);padding:100px 48px;">
+    <div class="section-label">Hamare Services</div>
+    <h2 class="section-title">Kya Kya Karte Hain Hum</h2>
+    <p style="color:var(--mid-text);font-size:16px;max-width:600px;line-height:1.8;">Har service specifically ek hi insan ke liye design ki gayi hai. Koi competitor nahi, koi refund nahi.</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">💬</div>
+        <div class="service-title">Taaney</div>
+        <div class="service-desc">Premium quality taaney jo seedhay dil mein utarein. Subah ki chai se leke raat ke khane tak — har waqt available. Variety mein milte hain: classic, spicy, aur slow-burn edition.</div>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">😒</div>
+        <div class="service-title">Narazgiyan</div>
+        <div class="service-desc">Sirf mamooli narazgi nahi — professional level ki narazgiyan jo yaadgaar hon. Cold shoulder, monosyllabic jawab, aur strategic silence — sab package mein shamil.</div>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🎭</div>
+        <div class="service-title">Emotional Atyachaar</div>
+        <div class="service-desc">Har cheez pe yaad dilana, purani baatein dubara uthana, aur perfectly timed rona — yeh sab ek art hai jo sirf Maryam Arslan ne master kiya hai.</div>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">👋</div>
+        <div class="service-title">Chapairein</div>
+        <div class="service-desc">Jab saari baatein kafi na hon tab chapairein kaam aati hain. Sirf ek specific target ke liye design ki gayi yeh service — highly personal, highly effective.</div>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">⏰</div>
+        <div class="service-title">24/7 Availability</div>
+        <div class="service-desc">Narazgi ke liye koi time nahi hota. Din ho ya raat, Maryam hamesha tayyar hain. Subah 3 baje ka reminder? Koi masla nahi.</div>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">📱</div>
+        <div class="service-title">WhatsApp Reminders</div>
+        <div class="service-desc">Jo baat munh se rah jaaye wo message se poori hoti hai. Double tick, blue tick, jawab nahi — aur phir ek aur message. Professional follow-up service.</div>
+        <div class="service-arrow">→</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUMBERS -->
+  <div class="numbers-section">
+    <div style="text-align:center;">
+      <div class="section-label" style="color:rgba(255,255,255,.5);justify-content:center;">
+        <span style="background:rgba(255,255,255,.5);width:24px;height:2px;display:inline-block;margin-right:8px;"></span>
+        Hamare Karnaamey
+      </div>
+      <h2 class="section-title" style="color:#fff;text-align:center;">Numbers Bolte Hain</h2>
+    </div>
+    <div class="numbers-grid">
+      <div class="num-box">
+        <div class="cnum" data-target="3">0</div>
+        <div class="num-label">Saal Ki Service</div>
+      </div>
+      <div class="num-box">
+        <div class="cnum" data-target="10000">0</div>
+        <div class="num-label">Taaney Diye Gaye</div>
+      </div>
+      <div class="num-box">
+        <div class="cnum" data-target="100">0</div>
+        <div class="num-label">% Asar</div>
+      </div>
+      <div class="num-box">
+        <div class="cnum" data-target="1">0</div>
+        <div class="num-label">Target Husband</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORK SECTION -->
+  <section>
+    <div class="section-label">Kaam Ki Misaalein</div>
+    <h2 class="section-title">Yaadgaar Lamahat</h2>
+    <p style="color:var(--mid-text);font-size:16px;max-width:500px;line-height:1.8;">Kuch yadgar waqiat jab taanon ne history banayi.</p>
+    <div class="work-scroll-wrap" id="workScroll">
+      <div class="work-scroll">
+        <div class="work-card">
+          <img src="https://images.unsplash.com/photo-1484981138541-3d074aa97716?w=400" alt="work" onerror="this.style.background='#E5E7EB'">
+          <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Classic Cold Shoulder</div></div>
+          <div class="work-card-body"><div class="work-cat">Narazgi</div><div class="work-title">Teen Din Ki Khamoshi — 2023</div></div>
+        </div>
+        <div class="work-card">
+          <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=400" alt="work" onerror="this.style.background='#E5E7EB'">
+          <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">WhatsApp Marathon</div></div>
+          <div class="work-card-body"><div class="work-cat">Digital Service</div><div class="work-title">47 Message Campaign — 2024</div></div>
+        </div>
+        <div class="work-card">
+          <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400" alt="work" onerror="this.style.background='#E5E7EB'">
+          <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Grand Emotional Launch</div></div>
+          <div class="work-card-body"><div class="work-cat">Atyachaar</div><div class="work-title">Rishtedar Ke Ghar Mein Drama — 2022</div></div>
+        </div>
+        <div class="work-card">
+          <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400" alt="work" onerror="this.style.background='#E5E7EB'">
+          <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Dinner Table Masterclass</div></div>
+          <div class="work-card-body"><div class="work-cat">Taaney</div><div class="work-title">Sabke Saamne Expose — 2023</div></div>
+        </div>
+        <div class="work-card">
+          <img src="https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=400" alt="work" onerror="this.style.background='#E5E7EB'">
+          <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Midnight Mission</div></div>
+          <div class="work-card-body"><div class="work-cat">Special Ops</div><div class="work-title">3 Baje Ki Yaad Dilai — 2024</div></div>
+        </div>
+        <div class="work-card">
+          <img src="https://images.unsplash.com/photo-1504593811423-6dd665756598?w=400" alt="work" onerror="this.style.background='#E5E7EB'">
+          <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">The Rona Edition</div></div>
+          <div class="work-card-body"><div class="work-cat">Emotional Atyachaar</div><div class="work-title">Sawan Ki Barish — 2024</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REEL -->
+  <div class="reel-section">
+    <div class="reel-bg">
+      <img src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=1400" alt="bg" onerror="this.style.background='#111'">
+    </div>
+    <div class="reel-content">
+      <h2 class="reel-headline">"Sirf <em>Ek Taana</em><br>Kaafi Hota Hai"</h2>
+      <div class="play-btn">▶</div>
+    </div>
+  </div>
+
+  <!-- PROCESS -->
+  <section>
+    <div class="section-label">Kaam Kaise Karte Hain</div>
+    <h2 class="section-title">Taana Delivery Process</h2>
+    <div class="process-grid">
+      <div class="process-step">
+        <div class="process-num">01</div>
+        <div class="process-title">Mauka Dhundhna</div>
+        <div class="process-desc">Pehle sahi waqt aur jagah dhundha jata hai. Ghalti choti ho ya bari — taana perfect timing par diya jata hai.</div>
+      </div>
+      <div class="process-step">
+        <div class="process-num">02</div>
+        <div class="process-title">Taana Tayyar Karna</div>
+        <div class="process-desc">Har taana custom tailored hota hai. Purani yaadein, nayi ghaltiyan — sab ko mix karke ek killer combination banaya jata hai.</div>
+      </div>
+      <div class="process-step">
+        <div class="process-num">03</div>
+        <div class="process-title">Perfect Delivery</div>
+        <div class="process-desc">Tone, timing, aur expression — teeno perfect hone chahiye. Kabhi seedha, kabhi ghuma phira ke — technique vary karti hai.</div>
+      </div>
+      <div class="process-step">
+        <div class="process-num">04</div>
+        <div class="process-title">Follow Up</div>
+        <div class="process-desc">Ek taana kaafi nahi hota. Reminder messages, yadein, aur dobara ghar waalon ke saamne — complete follow-up package.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section style="background:var(--soft-bg);">
+    <div class="section-label" style="justify-content:center;">Logon Ka Kehna</div>
+    <h2 class="section-title" style="text-align:center;">Husband Ki Rai (Jo Dil Se Nahi Deta)</h2>
+    <div class="testimonials-wrap">
+      <div class="testimonial active">
+        <div class="test-quote">"Maryam ke taaney itne sharp hain ke mujhe ek hafte baad bhi yaad rehte hain. Main sochta hoon — kya ghalti ki thi maine? Aur wahi to unka maksad hai."</div>
+        <div class="test-author">
+          <img class="test-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" alt="husband" onerror="this.style.background='#ccc'">
+          <div><div class="test-name">Husband (Naam Nahi Btaein Gay)</div><div class="test-role">Primary Target · Lahore</div></div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="test-quote">"Maine socha tha seedha jawab doon ga — par jab 3 ghante ki narazgi ka saamna hua to mujhe apni ghalti samajh aa gayi. Effective service hai."</div>
+        <div class="test-author">
+          <img class="test-avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100" alt="" onerror="this.style.background='#ccc'">
+          <div><div class="test-name">Anonymous Husband</div><div class="test-role">Repeat Client · Lahore</div></div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="test-quote">"Emotional atyachaar ka level professionally maintain kiya jata hai. Main toh sochta hoon ye service patent karwa lo — koi aur bana hi nahi sakta itna asar dar."</div>
+        <div class="test-author">
+          <img class="test-avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" alt="" onerror="this.style.background='#ccc'">
+          <div><div class="test-name">Ghar Wala (Majboor)</div><div class="test-role">Long-Term Client</div></div>
+        </div>
+      </div>
+      <div class="test-dots">
+        <div class="test-dot active" onclick="goTestimonial(0)"></div>
+        <div class="test-dot" onclick="goTestimonial(1)"></div>
+        <div class="test-dot" onclick="goTestimonial(2)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA SPLIT -->
+  <div class="cta-split">
+    <div class="cta-left">
+      <div class="section-label">Hamse Milein</div>
+      <h2 class="section-title">Aaj Ki Narazgi Kal Par Mat Chhorein</h2>
+      <div class="contact-info">
+        <div class="contact-row"><div class="contact-icon">📞</div><div class="contact-text">0304-5997393</div></div>
+        <div class="contact-row"><div class="contact-icon">📧</div><div class="contact-text">Maryamarslan@gmail.com</div></div>
+        <div class="contact-row"><div class="contact-icon">📍</div><div class="contact-text">Lahore, Punjab</div></div>
+        <div class="contact-row"><div class="contact-icon">⏰</div><div class="contact-text">24 Ghante · 7 Din · Har Din</div></div>
+      </div>
+    </div>
+    <div class="cta-right">
+      <h3 style="font-size:26px;font-weight:800;margin-bottom:24px;letter-spacing:-0.02em;">Paigham Bheijein</h3>
+      <div class="form-group">
+        <label>Aapka Naam</label>
+        <input type="text" placeholder="Ghalat Kaam Karne Wale Ka Naam">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="aapki@email.com">
+      </div>
+      <div class="form-group">
+        <label>Service Chahiye</label>
+        <select>
+          <option>Taaney</option>
+          <option>Narazgiyan</option>
+          <option>Emotional Atyachaar</option>
+          <option>Chapairein</option>
+          <option>Sab Kuch Ek Saath</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Kya Ghalti Ki?</label>
+        <textarea placeholder="Detail mein batayein — jitni zyada detail, utna asar dar taana"></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center;">Bhejein! →</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:0;">
+          <div class="logo-sq">M</div>
+          <div class="logo-text">
+            <div class="logo-name">Maryam Taanon Ki Machine</div>
+            <div class="logo-sub">Est. 2022 · Lahore, Punjab</div>
+          </div>
+        </div>
+        <p class="footer-desc">Jo mera taana khaye wo pani bhi na maangey. Teen saal ki professional taana service — exclusively for one very special husband.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <a href="#" onclick="go('services');return false;">Taaney</a>
+        <a href="#" onclick="go('services');return false;">Narazgiyan</a>
+        <a href="#" onclick="go('services');return false;">Emotional Atyachaar</a>
+        <a href="#" onclick="go('services');return false;">Chapairein</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#" onclick="go('about');return false;">About Us</a>
+        <a href="#" onclick="go('portfolio');return false;">Our Work</a>
+        <a href="#" onclick="go('contact');return false;">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Rabta</h4>
+        <a href="#">0304-5997393</a>
+        <a href="#">Maryamarslan@gmail.com</a>
+        <a href="#">Lahore, Punjab</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Maryam Taanon Ki Machine. Sab Haqooq Mahfooz.</span>
+      <span>Made with 💜 (aur bohat zyada gussa) in Lahore</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== PAGE: SERVICES ===== -->
+<div class="page" id="page-services">
+  <div class="services-page-hero">
+    <img src="https://images.unsplash.com/photo-1573164574001-518958d9baa2?w=600" alt="services" onerror="this.style.background='#222'">
+    <div class="services-hero-overlay"></div>
+    <div class="services-hero-content">
+      <div class="section-label" style="color:rgba(255,255,255,.5);">Poori List</div>
+      <h1 class="section-title">Hamare Services Ki Poori Fehrist</h1>
+      <p>Maryam Taanon Ki Machine ke paas har masle ka hall hai. Choota taana ho ya bada emotional atyachaar — sab professionally handle kiya jata hai.</p>
+    </div>
+  </div>
+
+  <div class="service-row">
+    <div class="service-row-img">
+      <img src="https://images.unsplash.com/photo-1590012314607-cda9d9b699ae?w=600" alt="taaney" onerror="this.style.background='#ccc'">
+    </div>
+    <div class="service-row-content">
+      <div class="section-label">Service 01</div>
+      <h2 style="font-size:40px;font-weight:800;letter-spacing:-0.03em;margin-bottom:16px;">Taaney</h2>
+      <p style="color:var(--mid-text);line-height:1.9;font-size:16px;">Hamare signature taaney decades ki tradition par based hain. Har taana sochkar, timing ke saath, aur maximum damage ke liye design kiya jata hai. Subah uthte hi ya raat ko sone se pehle — delivery ka waqt client ki marzi.</p>
+      <p style="color:var(--mid-text);line-height:1.9;font-size:16px;margin-top:16px;">Classic taaney include: "Tumhara yaar toh kama raha tha," "Teri ammi ne sahi kaha tha," aur timeless favorite "Main kya bolunga/boloongi log sochenge."</p>
+      <div class="service-tags">
+        <span class="tag">Classic Edition</span>
+        <span class="tag">Spicy Version</span>
+        <span class="tag">Slow Burn</span>
+        <span class="tag">Public Version</span>
+        <span class="tag">WhatsApp Format</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="service-row reverse">
+    <div class="service-row-img">
+      <img src="https://images.unsplash.com/photo-1499952127939-9bbf5af6c51c?w=600" alt="narazgi" onerror="this.style.background='#ccc'">
+    </div>
+    <div class="service-row-content">
+      <div class="section-label">Service 02</div>
+      <h2 style="font-size:40px;font-weight:800;letter-spacing:-0.03em;margin-bottom:16px;">Narazgiyan</h2>
+      <p style="color:var(--mid-text);line-height:1.9;font-size:16px;">Sirf mooh pherna kafi nahi — professional narazgi ek art hai. Strategic silence, ek syllable jawab, aur carefully timed sobs — yeh sab combination mein use hote hain.</p>
+      <p style="color:var(--mid-text);line-height:1.9;font-size:16px;margin-top:16px;">Narazgi ka duration client ki satisfaction par depend karta hai. Minimum package: 2 ghante. Premium package: pure 3 din.</p>
+      <div class="service-tags">
+        <span class="tag">Cold Shoulder</span>
+        <span class="tag">Monosyllabic Jawab</span>
+        <span class="tag">Strategic Silence</span>
+        <span class="tag">3-Din Package</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="service-row">
+    <div class="service-row-img">
+      <img src="https://images.unsplash.com/photo-1516585427167-9f4af9627e6c?w=600" alt="atyachaar" onerror="this.style.background='#ccc'">
+    </div>
+    <div class="service-row-content">
+      <div class="section-label">Service 03</div>
+      <h2 style="font-size:40px;font-weight:800;letter-spacing:-0.03em;margin-bottom:16px;">Emotional Atyachaar</h2>
+      <p style="color:var(--mid-text);line-height:1.9;font-size:16px;">Yeh humari flagship service hai. Rona, yaad dilana, compare karna, aur perfect timing par cry — yeh sab ek choreographed performance hai.</p>
+      <p style="color:var(--mid-text);line-height:1.9;font-size:16px;margin-top:16px;">Khas features: "Teri behan ki toh husband ne itna..."  comparison package, "Tujhe koi parwah nahi" ka recurring theme, aur "Main ne kya socha tha" nostalgia bundle.</p>
+      <div class="service-tags">
+        <span class="tag">Comparison Mode</span>
+        <span class="tag">Nostalgia Bundle</span>
+        <span class="tag">Rona Session</span>
+        <span class="tag">Family Audience</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="service-row reverse">
+    <div class="service-row-img">
+      <img src="https://images.unsplash.com/photo-1534534573898-db5148bc8b0c?w=600" alt="chapairein" onerror="this.style.background='#ccc'">
+    </div>
+    <div class="service-row-content">
+      <div class="section-label">Service 04</div>
+      <h2 style="font-size:40px;font-weight:800;letter-spacing:-0.03em;margin-bottom:16px;">Chapairein</h2>
+      <p style="color:var(--mid-text);line-height:1.9;font-size:16px;">Jab koi cheez kaam na aaye tab yeh last resort hai. Highly effective, rarely needed — par jab zaroorat ho to no one does it better.</p>
+      <p style="color:var(--mid-text);line-height:1.9;font-size:16px;margin-top:16px;">Note: Yeh service sirf extreme situations ke liye reserve hai. Terms and conditions apply. Damage koi warranty nahi deta.</p>
+      <div class="service-tags">
+        <span class="tag">Premium Service</span>
+        <span class="tag">Last Resort</span>
+        <span class="tag">Highly Effective</span>
+        <span class="tag">No Refund Policy</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER SAME -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <div class="logo-sq">M</div>
+          <div class="logo-text">
+            <div class="logo-name">Maryam Taanon Ki Machine</div>
+            <div class="logo-sub">Lahore, Punjab · 2022</div>
+          </div>
+        </div>
+        <p class="footer-desc">Jo mera taana khaye wo pani bhi na maangey.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <a href="#">Taaney</a><a href="#">Narazgiyan</a><a href="#">Emotional Atyachaar</a><a href="#">Chapairein</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#" onclick="go('about');return false;">About</a>
+        <a href="#" onclick="go('portfolio');return false;">Portfolio</a>
+        <a href="#" onclick="go('contact');return false;">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Rabta</h4>
+        <a href="#">0304-5997393</a>
+        <a href="#">Maryamarslan@gmail.com</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Maryam Taanon Ki Machine</span>
+      <span>Lahore Punjab</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== PAGE: PORTFOLIO ===== -->
+<div class="page" id="page-portfolio">
+  <div class="portfolio-hero">
+    <div class="section-label" style="color:rgba(255,255,255,.5);justify-content:center;">Kaam Ki Misaalein</div>
+    <h1 class="section-title">Yaadgaar Taanon Ka Itihas</h1>
+    <p>Teen saal mein hazaron taaney — kuch zyada yaadgaar hain. Yahan kuch selected highlights hain.</p>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterWork('all',this)">Sab</button>
+    <button class="filter-btn" onclick="filterWork('taaney',this)">Taaney</button>
+    <button class="filter-btn" onclick="filterWork('narazgi',this)">Narazgiyan</button>
+    <button class="filter-btn" onclick="filterWork('atyachaar',this)">Atyachaar</button>
+    <button class="filter-btn" onclick="filterWork('chapair',this)">Chapairein</button>
+  </div>
+
+  <div class="masonry" id="masonry-grid">
+    <div class="masonry-item" data-cat="taaney">
+      <img src="https://images.unsplash.com/photo-1541516160071-4bb0c5af65ba?w=400&h=300" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Classic Taana</div></div>
+      <div class="masonry-label"><div class="work-cat">Taaney</div><div class="work-title">Rishtedar Wali Dawat Ka Masterpiece</div></div>
+    </div>
+    <div class="masonry-item" data-cat="narazgi" style="margin-top:40px">
+      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=500" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Silent Treatment</div></div>
+      <div class="masonry-label"><div class="work-cat">Narazgi</div><div class="work-title">5 Din Ka Cold Shoulder Record</div></div>
+    </div>
+    <div class="masonry-item" data-cat="atyachaar">
+      <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=280" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Emotional Summit</div></div>
+      <div class="masonry-label"><div class="work-cat">Atyachaar</div><div class="work-title">Barish Mein Rona — Director's Cut</div></div>
+    </div>
+    <div class="masonry-item" data-cat="chapair">
+      <img src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=400&h=350" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Final Move</div></div>
+      <div class="masonry-label"><div class="work-cat">Chapairein</div><div class="work-title">Kitchen Mein Historic Moment</div></div>
+    </div>
+    <div class="masonry-item" data-cat="taaney" style="margin-top:20px">
+      <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=400&h=260" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">WhatsApp Chain</div></div>
+      <div class="masonry-label"><div class="work-cat">Digital Taaney</div><div class="work-title">47 Message Barrage — 2024</div></div>
+    </div>
+    <div class="masonry-item" data-cat="narazgi">
+      <img src="https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&h=400" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Dinner Drama</div></div>
+      <div class="masonry-label"><div class="work-cat">Narazgi</div><div class="work-title">Khana Wapas Karna — Classic Case</div></div>
+    </div>
+    <div class="masonry-item" data-cat="atyachaar" style="margin-top:30px">
+      <img src="https://images.unsplash.com/photo-1552168324-d612d77725e3?w=400&h=320" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Nostalgia Attack</div></div>
+      <div class="masonry-label"><div class="work-cat">Atyachaar</div><div class="work-title">"Shaadi Se Pehle Toh..." — Definitive</div></div>
+    </div>
+    <div class="masonry-item" data-cat="taaney">
+      <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=440" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Public Taana</div></div>
+      <div class="masonry-label"><div class="work-cat">Taaney</div><div class="work-title">Bazar Mein Expose — Fan Favorite</div></div>
+    </div>
+    <div class="masonry-item" data-cat="narazgi" style="margin-top:15px">
+      <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&h=300" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">One Word Reply</div></div>
+      <div class="masonry-label"><div class="work-cat">Narazgi</div><div class="work-title">Haan/Na Ka Legendary Use</div></div>
+    </div>
+    <div class="masonry-item" data-cat="chapair">
+      <img src="https://images.unsplash.com/photo-1545167622-3a6ac756afa4?w=400&h=360" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">The Grand Finale</div></div>
+      <div class="masonry-label"><div class="work-cat">Chapairein</div><div class="work-title">Ammi Ke Saamne — Premium Edition</div></div>
+    </div>
+    <div class="masonry-item" data-cat="atyachaar" style="margin-top:25px">
+      <img src="https://images.unsplash.com/photo-1484981138541-3d074aa97716?w=400&h=280" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">Midnight Cry</div></div>
+      <div class="masonry-label"><div class="work-cat">Atyachaar</div><div class="work-title">3 Baje Ka Rona — Award Winning</div></div>
+    </div>
+    <div class="masonry-item" data-cat="taaney">
+      <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=420" alt="" onerror="this.style.background='#E5E7EB'">
+      <div class="work-overlay"><div class="work-overlay-bracket">[ ]</div><div class="work-overlay-title">In-Laws Edition</div></div>
+      <div class="masonry-label"><div class="work-cat">Taaney</div><div class="work-title">Rishtedaroon Mein Izzat Utaari</div></div>
+    </div>
+  </div>
+
+  <div class="portfolio-cta">
+    <div class="section-label" style="justify-content:center;">Aur Bhi Hai</div>
+    <h2 class="section-title" style="text-align:center;">Apna Case Share Karein</h2>
+    <p style="color:var(--mid-text);text-align:center;max-width:500px;margin:16px auto 32px;line-height:1.8;">Aapki bhi koi ghalti hai jo abhi tak properly address nahi hui? Hum help kar sakte hain.</p>
+    <button class="btn-primary" onclick="go('contact')">Hamse Milein →</button>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo"><div class="logo-sq">M</div><div class="logo-text"><div class="logo-name">Maryam Taanon Ki Machine</div><div class="logo-sub">Lahore</div></div></div>
+        <p class="footer-desc">Jo mera taana khaye wo pani bhi na maangey.</p>
+      </div>
+      <div class="footer-col"><h4>Services</h4><a href="#">Taaney</a><a href="#">Narazgiyan</a><a href="#">Atyachaar</a><a href="#">Chapairein</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#" onclick="go('about');return false;">About</a><a href="#" onclick="go('contact');return false;">Contact</a></div>
+      <div class="footer-col"><h4>Rabta</h4><a href="#">0304-5997393</a><a href="#">Maryamarslan@gmail.com</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 Maryam Taanon Ki Machine</span><span>Lahore Punjab</span></div>
+  </footer>
+</div>
+
+<!-- ===== PAGE: ABOUT ===== -->
+<div class="page" id="page-about">
+  <div class="about-hero" style="background:var(--bg);">
+    <div class="about-hero-accent"></div>
+    <div>
+      <div class="section-label">Hamare Baare Mein</div>
+      <h1 style="font-size:clamp(48px,6vw,80px);font-weight:800;letter-spacing:-0.04em;line-height:1.05;margin-bottom:24px;">Lahore Ki Sabse<br><span style="color:var(--primary)">Dedicated</span> Taana Officer</h1>
+      <p style="font-size:18px;color:var(--mid-text);line-height:1.8;max-width:600px;">Maryam Arslan ne 2022 mein apni is special skill ko officially recognize kiya. Tab se woh Lahore mein apni unique services professionally offer kar rahi hain.</p>
+    </div>
+  </div>
+
+  <div class="founder-section">
+    <div class="founder-img">
+      <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500" alt="Maryam Arslan" onerror="this.style.background='#E5E7EB'">
+    </div>
+    <div>
+      <div class="section-label">Founder</div>
+      <h2 class="founder-name">Maryam Arslan</h2>
+      <div class="founder-role">Head Taana Officer & Founder</div>
+      <p class="founder-bio">Maryam Arslan ne apni khaas talents ko — jo naturally unhe Allah ne di hain — ek organized business mein tabdeel kiya hai. Unka manna hai ke taana dena sirf ek jazbat nahi balke ek art hai jo practice, timing, aur commitment se mukammal hoti hai.</p>
+      <p class="founder-bio">Teen saal mein unhon ne hazaron successful taaney deliver kiye, sab ka ek hi target rahe, aur success rate 100% rahi. Unka approach scientific bhi hai — pehle weakness dhundho, phir precisely strike karo.</p>
+      <div class="skill-bars">
+        <div class="skill-item">
+          <label><span>Taana Delivery</span><span>98%</span></label>
+          <div class="skill-track"><div class="skill-fill" data-width="98"></div></div>
+        </div>
+        <div class="skill-item">
+          <label><span>Narazgi Maintain Karna</span><span>95%</span></label>
+          <div class="skill-track"><div class="skill-fill" data-width="95"></div></div>
+        </div>
+        <div class="skill-item">
+          <label><span>Emotional Timing</span><span>100%</span></label>
+          <div class="skill-track"><div class="skill-fill" data-width="100"></div></div>
+        </div>
+        <div class="skill-item">
+          <label><span>Public Performance</span><span>92%</span></label>
+          <div class="skill-track"><div class="skill-fill" data-width="92"></div></div>
+        </div>
+        <div class="skill-item">
+          <label><span>WhatsApp Strategy</span><span>99%</span></label>
+          <div class="skill-track"><div class="skill-fill" data-width="99"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-label">Tools & Techniques</div>
+    <h2 class="section-title">Kaam Ke Hathiyar</h2>
+    <div class="tools-grid">
+      <div class="tool-item"><div class="tool-icon">💬</div><div class="tool-name">Verbal Taaney</div></div>
+      <div class="tool-item"><div class="tool-icon">📱</div><div class="tool-name">WhatsApp</div></div>
+      <div class="tool-item"><div class="tool-icon">😶</div><div class="tool-name">Silent Treatment</div></div>
+      <div class="tool-item"><div class="tool-icon">😭</div><div class="tool-name">Strategic Rona</div></div>
+      <div class="tool-item"><div class="tool-icon">👨‍👩‍👧</div><div class="tool-name">Family Audience</div></div>
+      <div class="tool-item"><div class="tool-icon">🕐</div><div class="tool-name">Midnight Ops</div></div>
+    </div>
+  </section>
+
+  <section style="background:var(--soft-bg);">
+    <div class="section-label">Hamare Usool</div>
+    <h2 class="section-title">Jo Cheezein Hamen Khaas Banati Hain</h2>
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="value-icon">🎯</div>
+        <div class="value-title">Precision</div>
+        <div class="value-desc">Har taana carefully targeted hota hai. Random nahi, calculated — weakness dhundh ke asar dar bana ke deliver kiya jata hai.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">⏰</div>
+        <div class="value-title">Perfect Timing</div>
+        <div class="value-desc">Taane ka asar timing par depend karta hai. Subah ki chai ho ya raat ka khana — sahi waqt chunna ek art hai.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">💎</div>
+        <div class="value-title">Consistency</div>
+        <div class="value-desc">Teen saal se ek hi target, ek hi mission. Koi break nahi, koi holiday nahi. Dedication ko professional level par maintain kiya jata hai.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">❤️</div>
+        <div class="value-title">Dil Se Service</div>
+        <div class="value-desc">Yeh sirf ek service nahi — yeh pyaar ki ek zubaan hai. Jab koi taana na de to samjho parwah nahi. Parwah hai isliye taana diya jata hai.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo"><div class="logo-sq">M</div><div class="logo-text"><div class="logo-name">Maryam Taanon Ki Machine</div><div class="logo-sub">Lahore</div></div></div>
+        <p class="footer-desc">Jo mera taana khaye wo pani bhi na maangey.</p>
+      </div>
+      <div class="footer-col"><h4>Services</h4><a href="#">Taaney</a><a href="#">Narazgiyan</a><a href="#">Atyachaar</a><a href="#">Chapairein</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#" onclick="go('services');return false;">Services</a><a href="#" onclick="go('portfolio');return false;">Portfolio</a><a href="#" onclick="go('contact');return false;">Contact</a></div>
+      <div class="footer-col"><h4>Rabta</h4><a href="#">0304-5997393</a><a href="#">Maryamarslan@gmail.com</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 Maryam Taanon Ki Machine</span><span>Lahore, Punjab</span></div>
+  </footer>
+</div>
+
+<!-- ===== PAGE: CONTACT ===== -->
+<div class="page" id="page-contact">
+  <div class="contact-hero">
+    <div class="contact-hero-bg"><img src="https://images.unsplash.com/photo-1573164574001-518958d9baa2?w=1400" alt="" onerror="this.style.background='#111'"></div>
+    <div class="contact-hero-gradient"></div>
+    <div class="contact-hero-content">
+      <h1>Tayyar Hain<br>Shuru Karne Ke Liye?</h1>
+      <p>Aaj hi rabta karein — Maryam 24 ghante available hain.</p>
+    </div>
+  </div>
+
+  <div class="contact-body">
+    <div class="contact-info-panel">
+      <div class="section-label">Rabta</div>
+      <h2 class="section-title" style="font-size:36px;">Contact Information</h2>
+      <div class="contact-info" style="margin-top:32px;">
+        <div class="contact-row" style="color:var(--ink);background:none;"><div class="contact-icon" style="background:var(--blue-light);color:var(--primary);">📞</div><div><div style="font-weight:700;margin-bottom:2px;">Phone</div><div style="color:var(--mid-text);">0304-5997393</div></div></div>
+        <div class="contact-row" style="color:var(--ink);background:none;"><div class="contact-icon" style="background:var(--blue-light);color:var(--primary);">📧</div><div><div style="font-weight:700;margin-bottom:2px;">Email</div><div style="color:var(--mid-text);">Maryamarslan@gmail.com</div></div></div>
+        <div class="contact-row" style="color:var(--ink);background:none;"><div class="contact-icon" style="background:var(--blue-light);color:var(--primary);">📍</div><div><div style="font-weight:700;margin-bottom:2px;">Location</div><div style="color:var(--mid-text);">Lahore, Punjab, Pakistan</div></div></div>
+      </div>
+      <div class="hours-box">
+        <div class="hours-title">Service Hours</div>
+        <div class="hours-row"><span>Subah (6am–12pm)</span><span class="open-badge">Available</span></div>
+        <div class="hours-row"><span>Dopahar (12pm–6pm)</span><span class="open-badge">Available</span></div>
+        <div class="hours-row"><span>Shaam (6pm–12am)</span><span class="open-badge">Available</span></div>
+        <div class="hours-row"><span>Raat (12am–6am)</span><span class="open-badge">Bhi Available</span></div>
+      </div>
+    </div>
+    <div class="contact-form-panel">
+      <h3 style="font-size:28px;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px;">Message Bhejein</h3>
+      <p style="color:var(--mid-text);margin-bottom:32px;font-size:15px;">Apna masla batayein — hum sahi taana tayyar karenge.</p>
+      <div class="form-group"><label>Aapka Naam</label><input type="text" placeholder="Apna naam likhein"></div>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="aapki@email.com"></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="03XX-XXXXXXX"></div>
+      <div class="form-group">
+        <label>Kaun Si Service Chahiye?</label>
+        <select>
+          <option value="">Service chunein...</option>
+          <option>Taaney — Classic Package</option>
+          <option>Narazgiyan — 3-Din Bundle</option>
+          <option>Emotional Atyachaar — Premium</option>
+          <option>Chapairein — Last Resort</option>
+          <option>Sab Kuch — Full Package</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Ghalti Ki Detail</label><textarea placeholder="Kya ghalti ki? Kab ki? Kahan? Jitna zyada detail utna asar dar taana..."></textarea></div>
+      <div class="form-group"><label>Urgency Level</label><select><option>Normal (Kal Tak)</option><option>Urgent (Aaj Shaam Tak)</option><option>Emergency (Abhi)</option></select></div>
+      <button class="btn-primary" style="width:100%;justify-content:center;font-size:16px;padding:16px;">Bhejein — Jawab Zaroor Milega →</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo"><div class="logo-sq">M</div><div class="logo-text"><div class="logo-name">Maryam Taanon Ki Machine</div><div class="logo-sub">Lahore</div></div></div>
+        <p class="footer-desc">Jo mera taana khaye wo pani bhi na maangey.</p>
+      </div>
+      <div class="footer-col"><h4>Services</h4><a href="#">Taaney</a><a href="#">Narazgiyan</a><a href="#">Atyachaar</a><a href="#">Chapairein</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#" onclick="go('about');return false;">About</a><a href="#" onclick="go('portfolio');return false;">Work</a></div>
+      <div class="footer-col"><h4>Rabta</h4><a href="#">0304-5997393</a><a href="#">Maryamarslan@gmail.com</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 Maryam Taanon Ki Machine</span><span>Made with 💜 in Lahore</span></div>
+  </footer>
+</div>
+
+<script>
+// ── CURSOR ──
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+(function lag(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(lag);})();
+document.querySelectorAll('a,button,.nav-cta,.filter-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{dot.style.transform='translate(-50%,-50%) scale(2)';dot.style.background='var(--accent)';ring.style.transform='translate(-50%,-50%) scale(1.5)';ring.style.opacity='.3';});
+  el.addEventListener('mouseleave',()=>{dot.style.transform='translate(-50%,-50%) scale(1)';dot.style.background='var(--primary)';ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.opacity='.6';});
+});
+
+// ── LOADER ──
+let count=0;
+const numEl=document.getElementById('loader-num');
+const barEl=document.getElementById('loader-bar');
+const loaderEl=document.getElementById('loader');
+const t=setInterval(()=>{
+  count+=Math.floor(Math.random()*7)+3;
+  if(count>=100){count=100;clearInterval(t);revealSite();}
+  numEl.textContent=count;
+  barEl.style.width=count+'%';
+},60);
+function revealSite(){
+  setTimeout(()=>{
+    const panels=document.querySelectorAll('#loader-panels div');
+    panels.forEach((p,i)=>{setTimeout(()=>{p.style.transition='transform .6s cubic-bezier(.77,0,.18,1)';p.style.transform='scaleY(1)';},i*80);});
+    setTimeout(()=>{loaderEl.style.opacity='0';loaderEl.style.pointerEvents='none';initAnimations();},600);
+  },300);
+}
+
+// ── ROUTING ──
+let current='home';
+function go(page){
+  if(page===current)return;
+  const wipe=document.querySelectorAll('#wipe div');
+  wipe.forEach((p,i)=>{
+    p.style.transition='none';p.style.transform='scaleY(0)';p.style.transformOrigin='bottom';
+    setTimeout(()=>{p.style.transition='transform .26s cubic-bezier(.77,0,.18,1)';p.style.transform='scaleY(1)';},i*80);
+  });
+  setTimeout(()=>{
+    document.getElementById('page-'+current).classList.remove('on');
+    document.getElementById('page-'+page).classList.add('on');
+    current=page;
+    window.scrollTo(0,0);
+    setTimeout(()=>{
+      wipe.forEach((p,i)=>{setTimeout(()=>{p.style.transformOrigin='top';p.style.transform='scaleY(0)';},i*60);});
+    },150);
+    initScrollAnimations();
+    if(page==='home')initHeroAnim();
+  },350);
+}
+
+// ── NAV ──
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+});
+function toggleMobile(){
+  const m=document.getElementById('mobile-menu');
+  m.style.display=m.style.display==='flex'?'none':'flex';
+}
+
+// ── HERO ANIMATION ──
+function initHeroAnim(){
+  gsap.fromTo('#hero-eyebrow',{x:-40,opacity:0},{x:0,opacity:1,duration:.5,ease:'back.out(1.7)'});
+  ['#hl1','#hl2','#hl3','#hl4'].forEach((id,i)=>{
+    gsap.fromTo(id,{y:60,opacity:0},{y:0,opacity:1,duration:.5,delay:.15+i*.12,ease:'power3.out'});
+  });
+  document.querySelectorAll('.badge-pill').forEach((el,i)=>{
+    gsap.fromTo(el,{x:40,opacity:0},{x:0,opacity:1,duration:.5,delay:.6+i*.1,ease:'back.out(1.7)'});
+  });
+  gsap.fromTo('.hero-btns',{y:20,opacity:0},{y:0,opacity:1,duration:.4,delay:.9});
+  gsap.fromTo('.scroll-hint',{y:20,opacity:0},{y:0,opacity:1,duration:.4,delay:1.1});
+}
+
+// ── SCROLL ANIMATIONS ──
+function initScrollAnimations(){
+  if(typeof ScrollTrigger==='undefined')return;
+  ScrollTrigger.getAll().forEach(t=>t.kill());
+  document.querySelectorAll('.service-card,.num-box,.work-card,.process-step,.tool-item,.value-card,.masonry-item,.service-row').forEach((el,i)=>{
+    gsap.fromTo(el,{y:50,opacity:0},{y:0,opacity:1,duration:.6,ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 88%',once:true},delay:(i%4)*.1});
+  });
+  // Count up
+  document.querySelectorAll('.cnum[data-target]').forEach(el=>{
+    const target=+el.dataset.target;
+    ScrollTrigger.create({trigger:el,start:'top 88%',once:true,
+      onEnter:()=>{
+        let current=0;
+        const step=target/60;
+        const timer=setInterval(()=>{
+          current=Math.min(current+step,target);
+          el.textContent=target>999?Math.round(current).toLocaleString():Math.round(current);
+          if(current>=target)clearInterval(timer);
+        },20);
+      }
+    });
+  });
+  // Skill bars
+  document.querySelectorAll('.skill-fill').forEach(el=>{
+    ScrollTrigger.create({trigger:el,start:'top 88%',once:true,
+      onEnter:()=>{el.style.width=el.dataset.width+'%';}
+    });
+  });
+}
+
+// ── TESTIMONIALS ──
+let testIdx=0;
+function goTestimonial(i){
+  document.querySelectorAll('.testimonial').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.test-dot').forEach(d=>d.classList.remove('active'));
+  document.querySelectorAll('.testimonial')[i].classList.add('active');
+  document.querySelectorAll('.test-dot')[i].classList.add('active');
+  testIdx=i;
+}
+setInterval(()=>{goTestimonial((testIdx+1)%3);},5500);
+
+// ── DRAG SCROLL ──
+const ws=document.getElementById('workScroll');
+if(ws){
+  let isDown=false,startX,scrollLeft;
+  ws.addEventListener('mousedown',e=>{isDown=true;startX=e.pageX-ws.offsetLeft;scrollLeft=ws.scrollLeft;});
+  ws.addEventListener('mouseleave',()=>isDown=false);
+  ws.addEventListener('mouseup',()=>isDown=false);
+  ws.addEventListener('mousemove',e=>{if(!isDown)return;e.preventDefault();const x=e.pageX-ws.offsetLeft;ws.scrollLeft=scrollLeft-(x-startX)*1.5;});
+}
+
+// ── FILTER PORTFOLIO ──
+function filterWork(cat,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.masonry-item').forEach(item=>{
+    const show=cat==='all'||item.dataset.cat===cat;
+    item.style.opacity=show?'1':'0.15';
+    item.style.transform=show?'scale(1)':'scale(.96)';
+    item.style.transition='all .3s';
+  });
+}
+
+// ── INIT ──
+initHeroAnim();
+setTimeout(initScrollAnimations,500);
+</script>
+</body>
+</html>
